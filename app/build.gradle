@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.devzap.teste'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.devzap.teste'
+        minSdk 21
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+        versionName '1.0'
+    }
+    def ks = file('../keystore/app.p12')
+    signingConfigs {
+        if (ks.exists()) {
+            devzap {
+                storeFile = ks
+                storeType = 'pkcs12'
+                storePassword = 'devzap123'
+                keyAlias = 'devzap'
+                keyPassword = 'devzap123'
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (ks.exists()) { signingConfig = signingConfigs.devzap }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
